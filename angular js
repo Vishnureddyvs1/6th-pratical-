@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Single Page Application (SPA) Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .nav-brand h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-links a.active {
+            background: rgba(255, 255, 255, 0.3);
+            font-weight: bold;
+        }
+
+        main {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        footer {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 1rem;
+            margin-top: 2rem;
+        }
+
+        /* Page Content Styles */
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+
+        /* Home Page Styles */
+        .hero {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 10px;
+            margin-bottom: 3rem;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 2rem;
+        }
+
+        .cta-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .feature-card h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Products Styles */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .product-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .product-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .product-header h3 {
+            margin: 0;
+            color: #333;
+        }
+
+        .price {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .description {
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+
+        .details-btn {
+            width: 100%;
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s ease;
+        }
+
+        .details-btn:hover {
+            background: #764ba2;
+        }
+
+        /* Product Detail Styles */
+        .back-btn {
+            background: none;
+            border: none;
+            color: #667eea;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-bottom: 2rem;
+            padding: 0.5rem;
+            transition: color 0.3s ease;
+        }
+
+        .back-btn:hover {
+            color: #764ba2;
+        }
+
+        .product-detail {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 3rem;
+            background: white;
+            padding: 3rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+
+        .placeholder-image {
+            width: 100%;
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .placeholder-image span {
+            font-size: 5rem;
+            color: white;
+            font-weight: bold;
+        }
+
+        .product-info h1 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .product-info .price {
+            font-size: 2rem;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .buy-btn, .browse-btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .buy-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .browse-btn {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        /* About Page Styles */
+        .mission, .team {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .team-member {
+            text-align: center;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+            transition: transform 0.3s ease;
+        }
+
+        .team-member:hover {
+            transform: translateY(-5px);
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0 auto 1rem;
+        }
+
+        /* Contact Page Styles */
+        .contact-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+        }
+
+        .contact-info, .contact-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .info-item {
+            padding: 1rem 0;
+            border-bottom: 1px solid #eee;
+            color: #666;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .success-message {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #d4edda;
+            color: #155724;
+            border-radius: 5px;
+            text-align: center;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        /* 404 Page Styles */
+        .not-found-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 60vh;
+        }
+
+        .error-content {
+            text-align: center;
+            padding: 3rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+
+        .error-code {
+            font-size: 6rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .product-detail,
+            .contact-content {
+                grid-template-columns: 1fr;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <nav class="navbar">
+                <div class="nav-brand">
+                    <h1>Angular SPA Demo</h1>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="#home" class="nav-link active" data-page="home">Home</a></li>
+                    <li><a href="#about" class="nav-link" data-page="about">About</a></li>
+                    <li><a href="#products" class="nav-link" data-page="products">Products</a></li>
+                    <li><a href="#contact" class="nav-link" data-page="contact">Contact</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main id="content">
+            <!-- Home Page -->
+            <div id="home-page" class="page active">
+                <div class="hero">
+                    <h1>Welcome to Angular SPA</h1>
+                    <p>Build amazing single-page applications with Angular routing</p>
+                    <button class="cta-button" onclick="navigateTo('products')">Explore Products</button>
+                </div>
+
+                <section class="features">
+                    <h2>Key Features</h2>
+                    <div class="feature-grid">
+                        <div class="feature-card">
+                            <h3>⚡ Fast</h3>
+                            <p>Lightning-fast performance with no page reloads</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3>🔒 Reliable</h3>
+                            <p>Built with Angular framework for stability</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3>📈 Scalable</h3>
+                            <p>Grows with your needs seamlessly</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- About Page -->
+            <div id="about-page" class="page">
+                <h1>About Us</h1>
+                
+                <section class="mission">
+                    <h2>Our Mission</h2>
+                    <p>
+                        We are dedicated to creating exceptional Angular applications that deliver 
+                        seamless user experiences through modern single-page application architecture.
+                    </p>
+                </section>
+
+                <section class="team">
+                    <h2>Our Team</h2>
+                    <div class="team-grid">
+                        <div class="team-member">
+                            <div class="avatar">J</div>
+                            <h3>John Doe</h3>
+                            <p>Lead Developer</p>
+                        </div>
+                        <div class="team-member">
+                            <div class="avatar">J</div>
+                            <h3>Jane Smith</h3>
+                            <p>UI/UX Designer</p>
+                        </div>
+                        <div class="team-member">
+                            <div class="avatar">M</div>
+                            <h3>Mike Johnson</h3>
+                            <p>Backend Developer</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Products Page -->
+            <div id="products-page" class="page">
+                <h1>Our Products</h1>
+                <p class="subtitle">Explore our range of premium Angular courses</p>
+
+                <div class="products-grid">
+                    <div class="product-card">
+                        <div class="product-header">
+                            <h3>Angular Pro</h3>
+                            <span class="price">$99</span>
+                        </div>
+                        <p class="description">Advanced Angular course</p>
+                        <button class="details-btn" onclick="showProductDetail(1)">View Details</button>
+                    </div>
+                    <div class="product-card">
+                        <div class="product-header">
+                            <h3>TypeScript Master</h3>
+                            <span class="price">$79</span>
+                        </div>
+                        <p class="description">Master TypeScript</p>
+                        <button class="details-btn" onclick="showProductDetail(2)">View Details</button>
+                    </div>
+                    <div class="product-card">
+                        <div class="product-header">
+                            <h3>RxJS Reactive</h3>
+                            <span class="price">$89</span>
+                        </div>
+                        <p class="description">Reactive programming</p>
+                        <button class="details-btn" onclick="showProductDetail(3)">View Details</button>
+                    </div>
+                    <div class="product-card">
+                        <div class="product-header">
+                            <h3>Angular Testing</h3>
+                            <span class="price">$69</span>
+                        </div>
+                        <p class="description">Complete testing guide</p>
+                        <button class="details-btn" onclick="showProductDetail(4)">View Details</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Detail Page -->
+            <div id="product-detail-page" class="page">
+                <button class="back-btn" onclick="navigateTo('products')">← Back to Products</button>
+                
+                <div class="product-detail" id="product-detail-content">
+                    <!-- Dynamic content will be inserted here -->
+                </div>
+            </div>
+
+            <!-- Contact Page -->
+            <div id="contact-page" class="page">
+                <h1>Contact Us</h1>
+                
+                <div class="contact-content">
+                    <div class="contact-info">
+                        <h2>Get in Touch</h2>
+                        <p>We'd love to hear from you. Send us a message and we'll respond as soon as possible.</p>
+                        
+                        <div class="info-item">
+                            <strong>Email:</strong> info@angularspa.com
+                        </div>
+                        <div class="info-item">
+                            <strong>Phone:</strong> +1 (555) 123-4567
+                        </div>
+                        <div class="info-item">
+                            <strong>Address:</strong> 123 Angular Street, SPA City, 12345
+                        </div>
+                    </div>
+
+                    <form class="contact-form" onsubmit="handleSubmit(event)">
+                        <div class="form-group">
+                            <label for="name">Name</label>
+                            <input type="text" id="name" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="message">Message</label>
+                            <textarea id="message" rows="5" required></textarea>
+                        </div>
+
+                        <button type="submit" class="cta-button" style="width: 100%;">Send Message</button>
+
+                        <div class="success-message" id="success-message">
+                            Thank you! Your message has been sent successfully.
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 404 Not Found Page -->
+            <div id="not-found-page" class="page">
+                <div class="not-found-container">
+                    <div class="error-content">
+                        <h1 class="error-code">404</h1>
+                        <h2>Page Not Found</h2>
+                        <p>The page you're looking for doesn't exist or has been moved.</p>
+                        <button class="cta-button" onclick="navigateTo('home')">Go Home</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2024 Angular SPA Demo. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Products data
+        const products = [
+            { id: 1, name: 'Angular Pro', price: 99, description: 'Advanced Angular course', details: 'Comprehensive coverage of Angular concepts including components, services, routing, and state management.' },
+            { id: 2, name: 'TypeScript Master', price: 79, description: 'Master TypeScript', details: 'Deep dive into TypeScript features including types, interfaces, generics, and decorators.' },
+            { id: 3, name: 'RxJS Reactive', price: 89, description: 'Reactive programming', details: 'Master reactive programming patterns with RxJS observables, operators, and subjects.' },
+            { id: 4, name: 'Angular Testing', price: 69, description: 'Complete testing guide', details: 'Learn unit testing with Jasmine/Karma and e2e testing with Protractor/Cypress.' }
+        ];
+
+        // Navigation function
+        function navigateTo(page) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(p => {
+                p.classList.remove('active');
+            });
+
+            // Show selected page
+            const pageElement = document.getElementById(`${page}-page`);
+            if (pageElement) {
+                pageElement.classList.add('active');
+                
+                // Update active nav link
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.classList.remove('active');
+                });
+                const activeLink = document.querySelector(`[data-page="${page}"]`);
+                if (activeLink) {
+                    activeLink.classList.add('active');
+                }
+
+                // Update URL hash
+                window.location.hash = page;
+            } else {
+                // Show 404 page
+                document.getElementById('not-found-page').classList.add('active');
+            }
+
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Show product detail
+        function showProductDetail(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) {
+                navigateTo('not-found');
+                return;
+            }
+
+            const detailContent = `
+                <div class="product-image">
+                    <div class="placeholder-image">
+                        <span>${product.name.charAt(0)}</span>
+                    </div>
+                </div>
+                
+                <div class="product-info">
+                    <h1>${product.name}</h1>
+                    <p class="price">$${product.price}</p>
+                    <p class="description">${product.description}</p>
+                    <p>${product.details}</p>
+                    
+                    <div class="actions">
+                        <button class="buy-btn" onclick="alert('Purchase functionality would be implemented here!')">Buy Now</button>
+                        <button class="browse-btn" onclick="navigateTo('products')">Browse More</button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('product-detail-content').innerHTML = detailContent;
+            navigateTo('product-detail');
+        }
+
+        // Handle form submission
+        function handleSubmit(event) {
+            event.preventDefault();
+            const successMessage = document.getElementById('success-message');
+            successMessage.classList.add('show');
+            
+            setTimeout(() => {
+                successMessage.classList.remove('show');
+                event.target.reset();
+            }, 3000);
+        }
+
+        // Handle navigation links
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const page = e.target.dataset.page;
+                navigateTo(page);
+            });
+        });
+
+        // Handle browser back/forward buttons
+        window.addEventListener('hashchange', () => {
+            const hash = window.location.hash.substring(1);
+            if (hash) {
+                navigateTo(hash);
+            }
+        });
+
+        // Initialize on page load
+        window.addEventListener('load', () => {
+            const hash = window.location.hash.substring(1);
+            if (hash) {
+                navigateTo(hash);
+            } else {
+                navigateTo('home');
+            }
+        });
+
+        // Log navigation events
+        console.log('🚀 Single Page Application loaded successfully!');
+        console.log('✨ Navigation happens without page reloads');
+        console.log('📍 URL updates with hash routing (#home, #products, etc.)');
+    </script>
+</body>
+</html>
